@@ -13,8 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fbf8f3,#16130f);--card:light-dark(#fff,#211d18);--ink:light-dark(#1d1a17,#f1ebe1);--mute:light-dark(#6b645b,#a99f92);
---line:light-dark(#e6dfd4,#352f28);--acc:light-dark(#c2361d,#ff7a59);--acc2:light-dark(#1f5f5b,#6fc7bd);--bar:light-dark(#1d1a17,#0d0b09);--barink:#f1ebe1}
+--bg:light-dark(#ffffff,#16130f);--card:light-dark(#f5f3ef,#211d18);--ink:light-dark(#1d1a17,#f1ebe1);--mute:light-dark(#6b645b,#a99f92);
+--line:light-dark(#e6dfd4,#352f28);--acc:light-dark(#c2361d,#ff7a59);--acc2:light-dark(#1f5f5b,#6fc7bd);--chord:var(--acc);--bar:light-dark(#1d1a17,#0d0b09);--barink:#f1ebe1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -58,14 +58,14 @@ main{max-width:860px;margin:0 auto;padding:0 14px 120px}
 /* song */
 .used{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:thin}
 .used button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 2px;text-align:center}
-.used b{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--acc)}
+.used b{display:block;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--chord)}
 .notes{background:var(--card);border-left:3px solid var(--acc2);padding:8px 12px;border-radius:6px;margin:10px 0;font-size:15px;white-space:pre-wrap}
 .spot{display:inline-flex;align-items:center;gap:10px;margin-top:10px;height:44px;padding:0 16px 0 8px;border-radius:22px;background:#121212;color:#fff;text-decoration:none;font-weight:600;font-size:15px}.spot svg{width:28px;height:28px}
 .info{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .info span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--mute)}
 .info span b{color:var(--ink)}
 pre.sheet{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:var(--fs,15px);line-height:1.55;white-space:pre;overflow-x:auto;margin:14px 0 0;padding-bottom:8px}
-.ch{color:var(--acc);font-weight:700;cursor:pointer;border-radius:4px}
+.ch{color:var(--chord);font-weight:700;cursor:pointer;border-radius:4px}
 .ch:active{background:color-mix(in srgb,var(--acc) 20%,transparent)}
 .lbl{color:var(--acc2);font-weight:700}
 /* toolbar */
@@ -85,7 +85,7 @@ pre.sheet{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:va
 .panel{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .panel h2{margin:0 0 6px;font-size:22px}
 .big{display:flex;flex-direction:column;align-items:center;gap:6px}
-.big .nm{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--acc)}
+.big .nm{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;color:var(--chord)}
 .vr{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:14px}
 .vr button{width:44px;height:44px;border-radius:12px;background:var(--bg);font-size:20px}
 .btn{height:48px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600}
@@ -98,6 +98,7 @@ form input,form select,form textarea{width:100%;border:1px solid var(--line);bac
 form textarea{font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.45;white-space:pre;overflow-x:auto;min-height:50vh}
 form .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .hint{font-size:13px;color:var(--mute);margin-top:6px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}.sw button[aria-pressed=true]{border-color:var(--ink)}.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.seg button{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.lbl2{font-size:13px;color:var(--mute);margin-top:14px}
 .menu a,.menu button{display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);font-size:16px;color:inherit;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
 svg.dg text{font-family:Archivo,sans-serif}
@@ -230,15 +231,20 @@ function diagram(f,w){const h=w*1.2,L=w*.2,R=w*.92,T=h*.2,B=h*.95,sx=(R-L)/5,fr=
   for(let j=0;j<=5;j++)g+=`<line x1="${L}" y1="${T+j*sy}" x2="${R}" y2="${T+j*sy}" stroke="currentColor" stroke-width="${j===0&&start===1?w*.045:1}" opacity="${j===0&&start===1?1:.55}"/>`;
   if(start>1)g+=`<text x="${L-4}" y="${T+sy*.7}" font-size="${w*.13}" text-anchor="end" fill="currentColor">${start}</text>`;
   const r=sx*.36;
-  if(fr.length){const bi=f.map((v,i)=>v===mn?i:-1).filter(i=>i>=0);if(bi.length>=2){const a=bi[0],z=bi[bi.length-1];if(f.slice(a,z+1).every(v=>v!=null&&v>=mn)){const y=T+(mn-start+.5)*sy;g+=`<rect x="${L+a*sx-r}" y="${y-r}" width="${(z-a)*sx+2*r}" height="${2*r}" rx="${r}" fill="var(--acc)"/>`}}}
-  f.forEach((v,i)=>{const x=L+i*sx;if(v==null)g+=`<text x="${x}" y="${T-w*.05}" font-size="${w*.14}" text-anchor="middle" fill="currentColor" opacity=".7">×</text>`;else if(v===0)g+=`<circle cx="${x}" cy="${T-w*.09}" r="${r*.75}" fill="none" stroke="currentColor"/>`;else g+=`<circle cx="${x}" cy="${T+(v-start+.5)*sy}" r="${r}" fill="var(--acc)"/>`});
+  if(fr.length){const bi=f.map((v,i)=>v===mn?i:-1).filter(i=>i>=0);if(bi.length>=2){const a=bi[0],z=bi[bi.length-1];if(f.slice(a,z+1).every(v=>v!=null&&v>=mn)){const y=T+(mn-start+.5)*sy;g+=`<rect x="${L+a*sx-r}" y="${y-r}" width="${(z-a)*sx+2*r}" height="${2*r}" rx="${r}" fill="var(--chord)"/>`}}}
+  f.forEach((v,i)=>{const x=L+i*sx;if(v==null)g+=`<text x="${x}" y="${T-w*.05}" font-size="${w*.14}" text-anchor="middle" fill="currentColor" opacity=".7">×</text>`;else if(v===0)g+=`<circle cx="${x}" cy="${T-w*.09}" r="${r*.75}" fill="none" stroke="currentColor"/>`;else g+=`<circle cx="${x}" cy="${T+(v-start+.5)*sy}" r="${r}" fill="var(--chord)"/>`});
   return g+'</svg>'}
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const prefs=Object.assign({fs:15,speed:3,nota:'it',simp:false,dg:true,filter:'all',sort:'title'},LS.get('canz.prefs',{}));
+const prefs=Object.assign({theme:'auto',chord:'auto',fs:15,speed:3,nota:'it',simp:false,dg:true,filter:'all',sort:'title'},LS.get('canz.prefs',{}));
 const savePrefs=()=>LS.set('canz.prefs',prefs);
+const CHORDS=[['auto','Automatico',''],['blu','Blu scuro','light-dark(#123a8a,#7fa6ff)'],['rosso','Rosso','light-dark(#c2361d,#ff7a59)'],['verde','Verde','light-dark(#1d6b3a,#6fd39a)'],['viola','Viola','light-dark(#6a2aa8,#c59bff)'],['arancio','Arancio','light-dark(#b45309,#ffb054)'],['nero','Nero / bianco','light-dark(#111,#fff)']];
+function applyLook(){const r=document.documentElement;if(prefs.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',prefs.theme);const c=CHORDS.find(x=>x[0]===prefs.chord);r.style.setProperty('--chord',c&&c[2]?c[2]:'var(--acc)');try{document.querySelector('meta[name=theme-color]').content=getComputedStyle(r).getPropertyValue('--bar').trim()||'#1d1a17'}catch{}}
+applyLook();
+function lookUI(){const draw=()=>{$('panel').innerHTML=`<h2>Aspetto</h2><div class="lbl2">Tema</div><div class="seg" id="thS">${[['auto','Come il telefono'],['dark','Scuro'],['light','Chiaro']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${prefs.theme===k}">${l}</button>`).join('')}</div><div class="lbl2">Colore degli accordi</div><div class="sw" id="chS">${CHORDS.map(([k,l,c])=>`<button data-k="${k}" title="${l}" aria-label="${l}" aria-pressed="${prefs.chord===k}" style="background:${c||'var(--acc)'}"></button>`).join('')}</div><p class="hint" id="chL">${CHORDS.find(x=>x[0]===prefs.chord)[1]}</p><pre class="sheet" style="font-size:15px;margin-top:6px"><span class="ch">LAm</span>        <span class="ch">MI7</span>\nLa chiamavano bocca di rosa</pre><div class="row"><button class="btn sec" id="cl">Chiudi</button></div>`;
+  $('cl').onclick=closeModal;$('thS').onclick=e=>{const b=e.target.closest('button');if(b){prefs.theme=b.dataset.k;savePrefs();applyLook();draw()}};$('chS').onclick=e=>{const b=e.target.closest('button');if(b){prefs.chord=b.dataset.k;savePrefs();applyLook();draw()}}};draw();openModal()}
 let songs=LS.get('canz.cache',[]),db=null,mode='loading',cur=null,shown=[];
 const byId=id=>songs.find(s=>s.id===id);
 
@@ -320,8 +326,8 @@ function ask(msg,ok,cb){$('panel').innerHTML=`<h2>${esc(msg)}</h2><div class="ro
 
 /* ---------- menu, backup ---------- */
 function menu(){const inSong=!!cur&&!$('vSong').classList.contains('hide');
-  $('panel').innerHTML=`<h2>Menu</h2><div class="menu">${inSong?`<button id="mLearn">${cur.status==='learned'?'Segna come da imparare':'Segna come imparata'}</button><button id="mReset">Riporta il tono a 0</button><button id="mCopy">Copia testo e accordi</button>`:''}<button id="mBk">Copia backup di tutte le canzoni</button>${PWA?'<button id="mBkF">Salva backup su file</button>':''}<button id="mImp">Importa backup</button>${OFF||PWA?'':'<button id="mOff">Scarica versione offline (solo consultazione)</button>'}</div><p class="hint">${OFF?'Versione offline: solo consultazione. Per aggiungere o modificare canzoni usa l\'app online e scarica di nuovo questo file.':mode==='cloud'?'Le canzoni sono salvate nel tuo account: le ritrovi su qualsiasi dispositivo.':'Le canzoni sono salvate solo su questo dispositivo.'}</p><div class="row"><button class="btn sec" id="cl">Chiudi</button></div>`;
-  $('cl').onclick=closeModal;
+  $('panel').innerHTML=`<h2>Menu</h2><div class="menu"><button id="mLook">Aspetto: tema e colore accordi</button>${inSong?`<button id="mLearn">${cur.status==='learned'?'Segna come da imparare':'Segna come imparata'}</button><button id="mReset">Riporta il tono a 0</button><button id="mCopy">Copia testo e accordi</button>`:''}<button id="mBk">Copia backup di tutte le canzoni</button>${PWA?'<button id="mBkF">Salva backup su file</button>':''}<button id="mImp">Importa backup</button>${OFF||PWA?'':'<button id="mOff">Scarica versione offline (solo consultazione)</button>'}</div><p class="hint">${OFF?'Versione offline: solo consultazione. Per aggiungere o modificare canzoni usa l\'app online e scarica di nuovo questo file.':mode==='cloud'?'Le canzoni sono salvate nel tuo account: le ritrovi su qualsiasi dispositivo.':'Le canzoni sono salvate solo su questo dispositivo.'}</p><div class="row"><button class="btn sec" id="cl">Chiudi</button></div>`;
+  $('cl').onclick=closeModal;$('mLook').onclick=lookUI;
   if(inSong){$('mLearn').onclick=()=>{changeSong({status:cur.status==='learned'?'learning':'learned'});closeModal()};$('mReset').onclick=()=>{changeSong({tr:0,capo:0});closeModal()};$('mCopy').onclick=()=>copy(cur.title+(cur.artist?' – '+cur.artist:'')+'\n\n'+$('sheet').textContent)}
   $('mBk').onclick=()=>copy(backupJSON());
   $('mImp').onclick=importUI;if($('mBkF'))$('mBkF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupJSON()],{type:'application/json'}));a.download='canzoniere-backup.json';a.click()};if($('mOff'))$('mOff').onclick=exportOffline;openModal()}
