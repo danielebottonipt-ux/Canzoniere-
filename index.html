@@ -199,8 +199,8 @@ const PWA=!!window.PWA;
 const IT=['DO','DO#','RE','RE#','MI','FA','FA#','SOL','SOL#','LA','LA#','SI'],ITb=['DO','REb','RE','MIb','MI','FA','SOLb','SOL','LAb','LA','SIb','SI'];
 const EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],ENb=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const RT={DO:0,RE:2,MI:4,FA:5,SOL:7,LA:9,SI:11,C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-const RX=/^(DO|RE|MI|FA|SOL|LA|SI|[A-G])(#|b)?([^/]*?)(?:\/(DO|RE|MI|FA|SOL|LA|SI|[A-G])(#|b)?)?$/;
-const SUF=/^(?:m(?!aj)|min|-)?(?:maj|M|dim|aug|sus|add|°|ø|\+|\d+|b|#|\(|\)|,)*$/;
+const RX=/^(DO|RE|MI|FA|SOL|LA|SI|[A-G])(#|b)?([^/]*?(?:\/\d+)?)(?:\/(DO|RE|MI|FA|SOL|LA|SI|[A-G])(#|b)?)?$/;
+const SUF=/^(?:m(?!aj)|min|-)?(?:maj|M|dim|aug|sus|add|°|ø|\+|\d+|b|#|\(|\)|,|\/)*$/;
 const semi=(r,a)=>(RT[r]+(a==='#'?1:a==='b'?-1:0)+12)%12;
 function parseChord(t){const m=RX.exec(t);if(!m||!SUF.test(m[3]))return null;return{r:semi(m[1],m[2]),a:m[2]||'',q:m[3],b:m[4]!=null?semi(m[4],m[5]):null,ba:m[5]||''}}
 const EXTRA=/^(\||\|\||x\d+|\d+x|\(|\)|-+|\/|%|\.+|\*)$/i;
@@ -222,7 +222,7 @@ B7:'x21202',Bm7:'x20202'};
 const X=null;
 const EF={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],7:[0,2,0,1,0,0],m7:[0,2,0,0,0,0],maj7:[0,X,1,1,0,X],sus4:[0,2,2,2,0,0],'7sus4':[0,2,0,2,0,0],6:[0,X,-1,1,0,X],m6:[0,X,-1,0,0,X],dim7:[0,X,-1,0,-1,X],m7b5:[0,X,0,0,-1,X],dim:[0,1,2,0,X,X],aug:[0,X,2,1,1,X],9:[0,X,0,-1,0,X],5:[0,2,2,X,X,X]};
 const AF={'':[X,0,2,2,2,0],m:[X,0,2,2,1,0],7:[X,0,2,0,2,0],m7:[X,0,2,0,1,0],maj7:[X,0,2,1,2,0],sus4:[X,0,2,2,3,0],sus2:[X,0,2,2,0,0],'7sus4':[X,0,2,0,3,0],6:[X,0,2,2,2,2],m6:[X,0,2,2,1,2],dim:[X,0,1,2,1,X],dim7:[X,0,1,-1,1,X],m7b5:[X,0,1,0,1,X],aug:[X,0,3,2,2,1],9:[X,0,-1,0,0,X],m9:[X,0,-2,0,0,0],add9:[X,0,2,4,2,0],5:[X,0,2,2,X,X]};
-const NQ={'':'',M:'',m:'m',min:'m','-':'m',7:'7',m7:'m7','-7':'m7',min7:'m7',maj7:'maj7',M7:'maj7','7M':'maj7',maj9:'maj7','7+':'maj7','7M':'maj7',m7b5:'m7b5','m7(b5)':'m7b5','ø':'m7b5','ø7':'m7b5',dim:'dim','°':'dim',dim7:'dim7','°7':'dim7',aug:'aug','+':'aug','5+':'aug',sus4:'sus4',sus:'sus4',sus2:'sus2','7sus4':'7sus4','7sus':'7sus4',6:'6',m6:'m6',9:'9',m9:'m9',add9:'add9',2:'add9',5:'5',11:'7',13:'7',madd9:'m',4:'sus4'};
+const NQ={'7/4':'7sus4','4':'sus4','m7/4':'m7','7/9':'9','m7/9':'m9','m/9':'m','/9':'add9','':'',M:'',m:'m',min:'m','-':'m',7:'7',m7:'m7','-7':'m7',min7:'m7',maj7:'maj7',M7:'maj7','7M':'maj7',maj9:'maj7','7+':'maj7','7M':'maj7',m7b5:'m7b5','m7(b5)':'m7b5','ø':'m7b5','ø7':'m7b5',dim:'dim','°':'dim',dim7:'dim7','°7':'dim7',aug:'aug','+':'aug','5+':'aug',sus4:'sus4',sus:'sus4',sus2:'sus2','7sus4':'7sus4','7sus':'7sus4',6:'6',m6:'m6',9:'9',m9:'m9',add9:'add9',2:'add9',5:'5',11:'7',13:'7',madd9:'m',4:'sus4'};
 function normQ(q){q=q.replace(/[()]/g,'');if(q in NQ)return NQ[q];if(isMin(q))return/7|9|11/.test(q)?'m7':'m';if(/dim|°/.test(q))return'dim';if(/7|9|11|13/.test(q))return/maj|M/.test(q)?'maj7':'7';return''}
 function shapes(s,q){const t=normQ(q),out=[],seen=new Set();
   const add=f=>{const k=f.join();if(f.some(v=>v!=null&&(v<0||v>17))||seen.has(k))return;seen.add(k);out.push(f)};
