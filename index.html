@@ -67,6 +67,7 @@ main{max-width:860px;margin:0 auto;padding:0 14px 120px}
 .info{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .info span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--mute)}
 .info span b{color:var(--ink)}
+#vSong{padding-bottom:calc(var(--toolsH,160px) + 2cm)}
 pre.sheet{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:var(--fs,15px);line-height:1.55;white-space:pre;overflow-x:auto;margin:14px 0 0;padding-bottom:8px}
 .ch{color:var(--chord);font-weight:700;cursor:pointer;border-radius:4px}
 .ch:active{background:color-mix(in srgb,var(--acc) 20%,transparent)}
@@ -456,5 +457,6 @@ route();
 function renderAfterLoad(){const h=location.hash.slice(1);if(!$('vSong').classList.contains('hide')&&cur){const f=byId(cur.id);if(f&&!saveT)cur={...f};renderSong()}else if(!$('vEdit').classList.contains('hide')||!$('vOnline').classList.contains('hide')){}else if(/^(song|edit)-/.test(h))route();else renderList()}
 }
 </script>
+<script>(function(){var t=document.getElementById('tools');if(!t)return;var u=function(){document.documentElement.style.setProperty('--toolsH',(t.classList.contains('hide')?0:t.offsetHeight)+'px')};if(window.ResizeObserver)new ResizeObserver(u).observe(t);new MutationObserver(u).observe(t,{attributes:true,attributeFilter:['class']});addEventListener('resize',u);u()})()</script>
 </body>
 </html>
