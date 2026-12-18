@@ -458,5 +458,6 @@ function renderAfterLoad(){const h=location.hash.slice(1);if(!$('vSong').classLi
 }
 </script>
 <script>(function(){var t=document.getElementById('tools');if(!t)return;var u=function(){document.documentElement.style.setProperty('--toolsH',(t.classList.contains('hide')?0:t.offsetHeight)+'px')};if(window.ResizeObserver)new ResizeObserver(u).observe(t);new MutationObserver(u).observe(t,{attributes:true,attributeFilter:['class']});addEventListener('resize',u);u()})()</script>
+<script>(function(){if(!('wakeLock' in navigator))return;var w=null;function want(){return /^#song-/.test(location.hash)&&document.visibilityState==='visible'}async function sync(){if(want()){if(!w){try{w=await navigator.wakeLock.request('screen');w.addEventListener('release',function(){w=null})}catch(e){w=null}}}else if(w){try{await w.release()}catch(e){}w=null}}addEventListener('hashchange',sync);document.addEventListener('visibilitychange',sync);addEventListener('pageshow',sync);document.addEventListener('click',function(){if(want()&&!w)sync()},true);sync()})()</script>
 </body>
 </html>
