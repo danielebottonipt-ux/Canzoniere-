@@ -38,7 +38,7 @@ main{max-width:860px;margin:0 auto;padding:0 14px 120px}
 .chip{flex:none;height:36px;padding:0 14px;border-radius:18px;background:#ffffff14;color:var(--barink);font-size:14px}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff}
 .meta{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;margin:14px 2px 6px}
-.meta select{border:1px solid var(--line);background:var(--card);border-radius:10px;height:36px;padding:0 8px;font-size:14px}
+.meta{gap:6px}.meta #count{flex:1}#lang{max-width:42%}.meta select{border:1px solid var(--line);background:var(--card);border-radius:10px;height:36px;padding:0 8px;font-size:14px}
 .songs{list-style:none;margin:0;padding:0}
 .songs li{border-bottom:1px solid var(--line)}
 .songs a{display:flex;align-items:center;gap:12px;padding:12px 2px;color:inherit;text-decoration:none;min-height:64px}
@@ -142,6 +142,7 @@ svg.dg text{font-family:Archivo,sans-serif}
   </div>
   <button class="online" id="onlineBtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Cerca e aggiungi da accordiespartiti.it</button>
   <div class="meta"><span id="count"></span>
+    <select id="lang" aria-label="Lingua"><option value="all">Tutte le lingue</option><option value="it">🇮🇹 Italiane</option><option value="fo">🌍 Straniere</option></select>
     <select id="sort" aria-label="Ordina"><option value="title">Titolo A-Z</option><option value="artist">Artista</option><option value="recent">Ultime aggiunte</option></select>
   </div>
   <ul class="songs" id="songs"></ul>
@@ -274,9 +275,17 @@ function cacheSave(){LS.set('canz.cache',songs)}
 const newId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- list ---------- */
+
+/* ---------- lingua (italiana / straniera) ---------- */
+var IT_W=new Set('il lo la i gli le un una di da in con su per tra fra che non e è ma se mi ti si ci vi ho hai ha sono sei io tu lui lei noi voi del della dei delle nel nella al alla come più quando dove anche ancora sempre questo questa quello quella mio mia tuo tua cosa tutto tutti niente amore cuore vita'.split(' '));
+var EN_W=new Set('the and you i to a of in it is that me my your on for be with all we love so this was are be but not what when like just know can don\'t i\'m it\'s oh yeah baby will get got go down up out from no'.split(' '));
+function autoLang(s){const src=s.source||'';if(/\/accordi\/italiani\//.test(src))return'it';if(/\/accordi\/internazionali\//.test(src))return'fo';
+  let it=0,en=0;for(const line of(s.body||'').split('\n')){if(lineKind(line)==='chords')continue;for(const w of line.toLowerCase().match(/[a-zàèéìòù']+/g)||[]){if(IT_W.has(w))it++;if(EN_W.has(w))en++}}
+  return en>it*1.2?'fo':'it'}
+function langOf(s){return s.lang==='it'||s.lang==='fo'?s.lang:autoLang(s)}
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
-  let l=songs.filter(s=>prefs.filter==='all'||(prefs.filter==='fav'?!!s.fav:(s.status||'learning')===prefs.filter));bkCheck();
+  let l=songs.filter(s=>(!prefs.lang||prefs.lang==='all'||langOf(s)===prefs.lang)).filter(s=>prefs.filter==='all'||(prefs.filter==='fav'?!!s.fav:(s.status||'learning')===prefs.filter));bkCheck();
   if(q)l=l.filter(s=>(s.title+' '+s.artist+' '+s.body).toLowerCase().includes(q));
   const c=new Intl.Collator('it');
   l.sort(prefs.sort==='recent'?(a,b)=>(b.created||0)-(a.created||0):prefs.sort==='artist'?(a,b)=>c.compare(a.artist||'',b.artist||'')||c.compare(a.title,b.title):(a,b)=>c.compare(a.title,b.title));
@@ -285,7 +294,7 @@ function renderList(){
   const e=$('empty');e.classList.toggle('hide',l.length>0);
   if(!songs.length&&mode!=='loading'){e.innerHTML='Il catalogo è vuoto.<br><br><button class="btn" id="impEmpty">Importa le mie canzoni</button><br><br>oppure tocca + per scriverne una.';$('impEmpty').onclick=importUI}else e.textContent=songs.length?'Nessuna canzone trovata.':'Carico il catalogo…';
   document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===prefs.filter));
-  $('sort').value=prefs.sort;
+  $('sort').value=prefs.sort;$('lang').value=prefs.lang||'all';
   $('artists').innerHTML=[...new Set(songs.map(s=>s.artist).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('');
 }
 function firstChord(body){for(const line of(body||'').split('\n'))if(lineKind(line)==='chords')for(const t of line.trim().split(/\s+/)){const k=tokOf(t);if(k)return k.c}return null}
@@ -351,9 +360,9 @@ function ask(msg,ok,cb){$('panel').innerHTML=`<h2>${esc(msg)}</h2><div class="ro
 
 /* ---------- menu, backup ---------- */
 function menu(){const inSong=!!cur&&!$('vSong').classList.contains('hide');
-  $('panel').innerHTML=`<h2>Menu</h2><div class="menu"><button id="mTune">🎸 Accordatore</button><button id="mMetro">🥁 Metronomo</button>${AUTOBK?'<button id="mDrive">☁️ Backup su Google Drive</button>':''}<button id="mLook">Aspetto: tema e colore accordi</button>${inSong?`<p class="hint" style="margin:8px 0 2px">Stato della canzone</p><div class="stbtns" id="mLearn">${[['learning','Da imparare'],['practicing','In esercizio'],['learned','Imparata']].map(([v,t])=>`<button data-st="${v}" aria-pressed="${(cur.status||'learning')===v}"${v==='practicing'?' class="stpr"':''}>${t}</button>`).join('')}</div><button id="mReset">Riporta il tono a 0</button><button id="mCopy">Copia testo e accordi</button>`:''}<button id="mBk">Copia backup di tutte le canzoni</button>${PWA?'<button id="mBkF">Salva backup su file</button>':''}<button id="mImp">Importa backup</button>${OFF||PWA?'':'<button id="mOff">Scarica versione offline (solo consultazione)</button>'}</div><p class="hint">${OFF?'Versione offline: solo consultazione. Per aggiungere o modificare canzoni usa l\'app online e scarica di nuovo questo file.':mode==='cloud'?'Le canzoni sono salvate nel tuo account: le ritrovi su qualsiasi dispositivo.':'Le canzoni sono salvate solo su questo dispositivo.'}</p><div class="row"><button class="btn sec" id="cl">Chiudi</button></div>`;
+  $('panel').innerHTML=`<h2>Menu</h2><div class="menu"><button id="mTune">🎸 Accordatore</button><button id="mMetro">🥁 Metronomo</button>${AUTOBK?'<button id="mDrive">☁️ Backup su Google Drive</button>':''}<button id="mLook">Aspetto: tema e colore accordi</button>${inSong?`<p class="hint" style="margin:8px 0 2px">Stato della canzone</p><div class="stbtns" id="mLearn">${[['learning','Da imparare'],['practicing','In esercizio'],['learned','Imparata']].map(([v,t])=>`<button data-st="${v}" aria-pressed="${(cur.status||'learning')===v}"${v==='practicing'?' class="stpr"':''}>${t}</button>`).join('')}</div><p class="hint" style="margin:8px 0 2px">Lingua della canzone</p><div class="stbtns" id="mLang">${[['it','🇮🇹 Italiana'],['fo','🌍 Straniera']].map(([v,t])=>`<button data-l="${v}" aria-pressed="${langOf(cur)===v}">${t}</button>`).join('')}</div><button id="mReset">Riporta il tono a 0</button><button id="mCopy">Copia testo e accordi</button>`:''}<button id="mBk">Copia backup di tutte le canzoni</button>${PWA?'<button id="mBkF">Salva backup su file</button>':''}<button id="mImp">Importa backup</button>${OFF||PWA?'':'<button id="mOff">Scarica versione offline (solo consultazione)</button>'}</div><p class="hint">${OFF?'Versione offline: solo consultazione. Per aggiungere o modificare canzoni usa l\'app online e scarica di nuovo questo file.':mode==='cloud'?'Le canzoni sono salvate nel tuo account: le ritrovi su qualsiasi dispositivo.':'Le canzoni sono salvate solo su questo dispositivo.'}</p><div class="row"><button class="btn sec" id="cl">Chiudi</button></div>`;
   $('cl').onclick=closeModal;$('mLook').onclick=lookUI;$('mTune').onclick=tunerUI;$('mMetro').onclick=metroUI;if($('mDrive'))$('mDrive').onclick=()=>{closeModal();driveBackup()};
-  if(inSong){$('mLearn').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;changeSong({status:b.dataset.st});closeModal()};$('mReset').onclick=()=>{changeSong({tr:0,capo:0});closeModal()};$('mCopy').onclick=()=>copy(cur.title+(cur.artist?' – '+cur.artist:'')+'\n\n'+$('sheet').textContent)}
+  if(inSong){$('mLang').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;changeSong({lang:b.dataset.l});closeModal();toast(b.dataset.l==='it'?'Segnata come italiana':'Segnata come straniera')};$('mLearn').onclick=e=>{const b=e.target.closest('button[data-st]');if(!b)return;changeSong({status:b.dataset.st});closeModal()};$('mReset').onclick=()=>{changeSong({tr:0,capo:0});closeModal()};$('mCopy').onclick=()=>copy(cur.title+(cur.artist?' – '+cur.artist:'')+'\n\n'+$('sheet').textContent)}
   $('mBk').onclick=()=>copy(backupJSON());
   $('mImp').onclick=importUI;if($('mBkF'))$('mBkF').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupJSON()],{type:'application/json'}));a.download='canzoniere-backup.json';a.click()};if($('mOff'))$('mOff').onclick=exportOffline;openModal()}
 /* ---------- accordatore ---------- */
@@ -449,11 +458,11 @@ function bkCheck(){if(!AUTOBK||!songs.length||$('bkBan'))return;const now=Date.n
   $('vList').insertBefore(d,$('vList').querySelector('.meta'));$('bkGo').onclick=driveBackup;$('bkNo').onclick=()=>{prefs.bkSnooze=now+864e5;savePrefs();d.remove()}}
 function backupJSON(
 
-){return JSON.stringify({app:'canzoni',v:1,songs:songs.map(({id,title,artist,status,notes,spotify,source,body,tr,capo,created,fav,strum})=>({id,title,artist,status,notes,spotify,source,body,tr,capo,created,fav:!!fav,strum}))})}
+){return JSON.stringify({app:'canzoni',v:1,songs:songs.map(({id,title,artist,status,notes,spotify,source,body,tr,capo,created,fav,strum,lang})=>({id,title,artist,status,notes,spotify,source,body,tr,capo,created,fav:!!fav,strum,lang}))})}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiato')}catch{toast('Copia non riuscita')}}
 function importUI(){$('panel').innerHTML=`<h2>Importa backup</h2><form id="impF"><label for="impT">Incolla qui il backup</label><textarea id="impT" style="min-height:30vh"></textarea><label for="impFile">oppure scegli un file</label><input type="file" id="impFile" accept=".json,.txt,application/json,text/plain"><div class="row"><button class="btn" type="submit">Importa</button><button class="btn sec" type="button" id="cl">Annulla</button></div></form>`;
   $('cl').onclick=closeModal;$('impFile').onchange=async e=>{const f=e.target.files[0];if(f)$('impT').value=await f.text()};
-  $('impF').onsubmit=async e=>{e.preventDefault();try{const d=JSON.parse($('impT').value);const l=Array.isArray(d)?d:d.songs;let n=0;for(const s of l){if(!s||!s.title||typeof s.body!=='string')continue;const id=/^[A-Za-z0-9_-]{1,60}$/.test(s.id||'')?s.id:newId();await put({id,title:String(s.title),artist:String(s.artist||''),status:['learned','practicing'].includes(s.status)?s.status:'learning',notes:String(s.notes||''),spotify:/^https:\/\/open\.spotify\.com\//.test(s.spotify||'')?s.spotify:'',source:typeof s.source==='string'?s.source:'',body:s.body,tr:+s.tr||0,capo:+s.capo||0,created:+s.created||Date.now(),fav:!!s.fav,strum:s.strum&&/^[DUX-]{8}$/.test(s.strum.p||'')?{p:s.strum.p,n:String(s.strum.n||'').slice(0,300)}:undefined});n++}closeModal();toast(n+' canzoni importate');renderList()}catch{toast('Backup non valido')}};openModal()}
+  $('impF').onsubmit=async e=>{e.preventDefault();try{const d=JSON.parse($('impT').value);const l=Array.isArray(d)?d:d.songs;let n=0;for(const s of l){if(!s||!s.title||typeof s.body!=='string')continue;const id=/^[A-Za-z0-9_-]{1,60}$/.test(s.id||'')?s.id:newId();await put({id,title:String(s.title),artist:String(s.artist||''),status:['learned','practicing'].includes(s.status)?s.status:'learning',notes:String(s.notes||''),spotify:/^https:\/\/open\.spotify\.com\//.test(s.spotify||'')?s.spotify:'',source:typeof s.source==='string'?s.source:'',body:s.body,tr:+s.tr||0,capo:+s.capo||0,created:+s.created||Date.now(),lang:s.lang==='it'||s.lang==='fo'?s.lang:undefined,fav:!!s.fav,strum:s.strum&&/^[DUX-]{8}$/.test(s.strum.p||'')?{p:s.strum.p,n:String(s.strum.n||'').slice(0,300)}:undefined});n++}closeModal();toast(n+' canzoni importate');renderList()}catch{toast('Backup non valido')}};openModal()}
 
 /* ---------- edit ---------- */
 let editing=null;
@@ -479,7 +488,7 @@ addEventListener('hashchange',route);$('metPillS').onclick=metStop;$('metPill').
 $('back').onclick=()=>{if(!$('vOnline').classList.contains('hide')){location.hash='';return}location.hash=$('vEdit').classList.contains('hide')||!editing?'':'song-'+editing.id};
 $('editBtn').onclick=()=>{location.hash='edit-'+cur.id};
 $('menuBtn').onclick=menu;$('add').onclick=()=>{location.hash='new'};
-$('q').oninput=renderList;$('sort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderList()};
+$('q').oninput=renderList;$('sort').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderList()};$('lang').onchange=e=>{prefs.lang=e.target.value;savePrefs();renderList()};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){prefs.filter=b.dataset.f;savePrefs();renderList()}};
 $('scrim').onclick=e=>{if(e.target===$('scrim'))closeModal()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
