@@ -474,7 +474,17 @@ $('cancel').onclick=()=>history.length>1?history.back():(location.hash=editing?'
 $('del').onclick=()=>ask('Eliminare "'+editing.title+'"?','Elimina',async()=>{try{await remove(editing.id)}catch{toast('Eliminazione non riuscita')}location.hash=''});
 
 /* ---------- routing ---------- */
-function route(){let h=location.hash.slice(1);if(OFF&&/^(online|new|edit-)/.test(h))h='';if(PWA&&h==='online')h='';setPlay(false);closeModal();
+/* ---------- aggiunta canzone da link (#add=...) ---------- */
+async function linkAdd(code){try{const bin=atob(code.replace(/-/g,'+').replace(/_/g,'/'));const u8=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const txt=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();const d=JSON.parse(txt);
+  if(!d||!d.title||typeof d.body!=='string')throw 0;
+  const id=/^[A-Za-z0-9_-]{1,60}$/.test(d.id||'')?d.id:newId(),old=songs.find(x=>x.id===id||(d.source&&x.source===d.source));
+  $('panel').innerHTML=`<h2>Aggiungi canzone</h2><p style="font-size:17px"><b>${esc(d.title)}</b><br><span class="hint">${esc(d.artist||'')}</span></p>${old?'<p class="hint">Questa canzone è già nel tuo canzoniere: se tocchi «Sostituisci» la aggiorno, tenendo stato e preferita.</p>':''}<div class="row"><button class="btn" id="laGo">${old?'Sostituisci':'Aggiungi'}</button><button class="btn sec" id="cl">Annulla</button></div>`;
+  $('cl').onclick=closeModal;
+  $('laGo').onclick=async()=>{const s={id:old?old.id:id,title:String(d.title),artist:String(d.artist||''),status:old?old.status:'learning',notes:String(d.notes||''),spotify:/^https:\/\/open\.spotify\.com\//.test(d.spotify||'')?d.spotify:'',source:typeof d.source==='string'?d.source:'',body:d.body,tr:+d.tr||0,capo:0,created:old?old.created:Date.now(),fav:old?!!old.fav:false,strum:old?old.strum:undefined,lang:old?old.lang:undefined};
+    try{await put(s);closeModal();toast('Canzone aggiunta');location.hash='song-'+s.id}catch{toast('Non sono riuscito a salvarla')}};
+  openModal()}catch(e){toast('Link non valido o incompleto')}}
+function route(){let h=location.hash.slice(1);if(h.startsWith('add=')){const c=h.slice(4);history.replaceState(null,'',location.pathname+location.search);route();linkAdd(c);return}if(OFF&&/^(online|new|edit-)/.test(h))h='';if(PWA&&h==='online')h='';setPlay(false);closeModal();
   const show=v=>['vList','vSong','vEdit','vOnline'].forEach(x=>$(x).classList.toggle('hide',x!==v));
   let m;
   if((m=/^song-(.+)$/.exec(h))&&byId(m[1])){cur={...byId(m[1])};$('logo').classList.add('hide');show('vSong');$('tools').classList.remove('hide');$('back').classList.remove('hide');$('editBtn').classList.remove('hide');renderSong();scrollTo(0,0);return}
